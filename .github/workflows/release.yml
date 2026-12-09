@@ -92,3 +92,11 @@ jobs:
               --notes "$DIFF_URL" \
               --target "$(git rev-parse HEAD)"
           fi
+
+      - name: Bump Homebrew tap
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          gh workflow run bump.yml --repo ernilambar/homebrew-tap \
+            -f formula=stade -f kind=cask -f version="${GITHUB_REF_NAME#v}"
