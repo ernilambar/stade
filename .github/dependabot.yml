@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # One monthly PR with all workflow action bumps; the release build re-runs
+  # `swift test`, so a stale action pin is the main supply-chain surface here.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - "*"

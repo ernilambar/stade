@@ -36,6 +36,10 @@ The `Release` workflow publishes `Stade-macos-arm64.zip` from a `v*` tag.
 - Install and relaunch: `./scripts/dev.sh` (Debug; `--release` for Release)
 - Latest release installer: `./scripts/install.sh`
 - Script check: `bash -n scripts/*.sh`
+- Changelog: `CHANGELOG.md` is managed with `npx @nilambar/flatlog` — add
+  entries with `bullet "<Prefix: text>"`, cut a release with
+  `release <version>`, then start the next block with `next`. Validate with
+  `npx @nilambar/flatlog validate` and fix every error before tagging.
 
 ## Release
 

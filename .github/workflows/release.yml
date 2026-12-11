@@ -27,7 +27,7 @@ jobs:
   verify:
     name: Check tag matches APP_VERSION
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 3
     permissions:
       contents: read
     steps:
@@ -56,7 +56,7 @@ jobs:
     needs: verify
     # macos-26 runners are Apple Silicon, so the ad-hoc signed bundle is arm64.
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
         with:
@@ -69,27 +69,41 @@ jobs:
       - name: Package
         run: ZIP_NAME=Stade-macos-arm64 OUTPUT_DIR=dist ./scripts/build.sh
 
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
+          version="${TAG#v}"
+          # The body is the version's bullets from CHANGELOG.md, maintained
+          # with flatlog. A missing version or an empty section fails here.
+          notes="$(npx --yes @nilambar/flatlog@3.0.0 get-release-notes "$version")"
+          [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
+
           git fetch --tags --force --quiet
           PREVIOUS_TAG="$(git tag --sort=-v:refname | awk -v tag="$TAG" 'found { print; exit } $0 == tag { found = 1 }')"
-          if [ -n "$PREVIOUS_TAG" ]; then
-            DIFF_URL="https://github.com/$GH_REPO/compare/$PREVIOUS_TAG...$TAG"
-          else
-            DIFF_URL="https://github.com/$GH_REPO/commits/$TAG"
-          fi
+
+          {
+            printf '%s\n' "$notes"
+            if [ -n "$PREVIOUS_TAG" ] && [ "$PREVIOUS_TAG" != "$TAG" ]; then
+              printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' \
+                "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$PREVIOUS_TAG" "$TAG"
+            fi
+          } > "$RUNNER_TEMP/release-notes.md"
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.zip --clobber
-            gh release edit "$TAG" --notes "$DIFF_URL"
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
           else
             gh release create "$TAG" dist/*.zip \
               --title "$TAG" \
-              --notes "$DIFF_URL" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
               --target "$(git rev-parse HEAD)"
           fi
 
