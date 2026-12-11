@@ -3,24 +3,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
-  # Rebuild the asset of an existing release without cutting a new tag.
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Release tag to publish the rebuilt asset to
-        required: true
-        type: string
-      ref:
-        description: Git revision to build (defaults to the branch you run this from)
-        required: false
-        type: string
 
 permissions:
   contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # Never cancel a publish halfway through.
   cancel-in-progress: false
 
 jobs:
@@ -33,12 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref || github.ref }}
           fetch-depth: 1
 
       - name: Check tag matches APP_VERSION
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           version="$(sed -n 's/^APP_VERSION[[:space:]]*=[[:space:]]*//p' \
             Config/App.xcconfig | head -n 1 | sed 's/[[:space:]]*$//')"
@@ -60,7 +47,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref || github.ref }}
           fetch-depth: 1
 
       - name: Test
@@ -78,11 +64,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           version="${TAG#v}"
-          # The body is the version's bullets from CHANGELOG.md, maintained
-          # with flatlog. A missing version or an empty section fails here.
+          # Release body: this version's bullets from CHANGELOG.md (flatlog).
           notes="$(npx --yes @nilambar/flatlog@3.0.0 get-release-notes "$version")"
           [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
 
@@ -108,7 +93,6 @@ jobs:
           fi
 
       - name: Bump Homebrew tap
-        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |

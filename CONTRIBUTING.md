@@ -2,32 +2,22 @@
 
 ## Requirements
 
-- macOS 15 or later on Apple Silicon (M1 or newer)
-- Command Line Tools (`xcode-select --install`) or Xcode, with Swift 5.9+
+- macOS 15+, Apple Silicon, Swift 5.9+ via Command Line Tools
+  (`xcode-select --install`) or Xcode
 - No third-party dependencies
 
 ## Setup
 
-The app is a Swift package; there is no Xcode project. Build and run it from
-the terminal:
+There is no Xcode project; build from the terminal:
 
 ```sh
-swift build                       # compile only
-./scripts/bundle.sh               # build/debug/Stade.app
-./scripts/bundle.sh --release     # build/release/Stade.app
+swift build            # compile
+./scripts/bundle.sh    # build/debug/Stade.app (--release for Release)
+./scripts/dev.sh       # install Debug in /Applications and relaunch
 ```
 
-Use `@StateBox` instead of `@State` in views; the macOS 27 SDK's `@State`
-macro needs a plugin that only Xcode provides.
-
-To test login items and relaunch behaviour, install a Debug build into
-`/Applications` and open it:
-
-```sh
-./scripts/dev.sh
-```
-
-Pass `--release` to install a Release build instead.
+Use `@StateBox`, not `@State`: the macOS 27 SDK's `@State` macro needs an
+Xcode-only plugin.
 
 ## Tests
 
@@ -35,10 +25,9 @@ Pass `--release` to install a Release build instead.
 swift test
 ```
 
-Tests use swift-testing (`@Test`, `#expect`); XCTest ships only with Xcode.
-With Command Line Tools 6.4 a run can fail with `plugin for module
-'TestingMacros' not found`; that is a toolchain bug, so rerun it. CI is the
-source of truth.
+Tests use swift-testing (`@Test`, `#expect`). With Command Line Tools 6.4 a
+run can fail with `plugin for module 'TestingMacros' not found`; that is a
+toolchain bug, so rerun it. CI is the source of truth.
 
 ## Checks before a pull request
 
@@ -48,8 +37,8 @@ swift build -Xswiftc -warnings-as-errors
 bash -n scripts/*.sh && shellcheck scripts/*.sh
 ```
 
-The `CI` workflow runs the same checks plus `swift test` on every push to
-`main` and every non-draft pull request; it must pass before merging.
+`CI` adds `swift test` and runs these on every push to `main` and every
+non-draft pull request; it must pass before merging.
 
 ## Code layout
 
@@ -68,29 +57,25 @@ The `CI` workflow runs the same checks plus `swift test` on every push to
 | `scripts/bundle.sh` | Builds the `.app` and its `Info.plist` |
 | `Config/App.xcconfig` | App name, bundle ID, version |
 
-App identity is defined only in `Config/App.xcconfig`; Swift code reads it from
-the bundle via `AppInfo`. See [AGENTS.md](AGENTS.md) for the full conventions.
+App identity lives only in `Config/App.xcconfig`; Swift code reads it via
+`AppInfo`. See [AGENTS.md](AGENTS.md) for the full conventions.
 
 ## Release
 
 ```sh
-./scripts/build.sh
+./scripts/build.sh   # Release app, verified signature, build/Stade-<version>.zip
 ```
 
-This builds a Release app, verifies its signature, and writes
-`build/Stade-<version>.zip`. Set `ZIP_NAME` to override the zip name, as the
-release workflow does:
-
-```sh
-ZIP_NAME=Stade-macos-arm64 OUTPUT_DIR=dist ./scripts/build.sh
-```
+Set `ZIP_NAME` and `OUTPUT_DIR` to override the defaults; the workflow uses
+`ZIP_NAME=Stade-macos-arm64 OUTPUT_DIR=dist ./scripts/build.sh`.
 
 1. Bump `APP_VERSION` in `Config/App.xcconfig`.
-2. Tag `v<version>` matching `APP_VERSION` and push the tag.
-3. The `Release` workflow verifies the tag, builds the arm64 bundle, and
-   publishes `Stade-macos-arm64.zip` to the GitHub release.
-4. Re-run the workflow from the Actions tab with an existing tag to rebuild
-   its asset. Never commit `build/` or `dist/`.
+2. Tag `v<version>` matching it and push the tag.
+3. The `Release` workflow verifies the tag and publishes
+   `Stade-macos-arm64.zip`.
+4. To rebuild an existing release, re-run its `Release` workflow run from the
+   Actions tab; it rebuilds that tag and replaces the asset and cask checksum.
+   Never commit `build/` or `dist/`.
 
 ## Manual test checklist
 

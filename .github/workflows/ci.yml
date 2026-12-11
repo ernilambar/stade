@@ -44,9 +44,9 @@ jobs:
   build-and-test:
     name: Build and test
     if: ${{ !github.event.pull_request.draft }}
-    # macOS is required for SwiftUI and AppKit. Tests run here rather than
-    # locally: `swift test` with the Command Line Tools 6.4 intermittently
-    # fails to load the swift-testing macro plugin.
+    # macOS is required for SwiftUI and AppKit. Tests live here because the
+    # Command Line Tools 6.4 build intermittently misses the testing macro
+    # plugin locally.
     runs-on: macos-26
     timeout-minutes: 8
     steps:
@@ -58,13 +58,11 @@ jobs:
       - name: Show toolchain
         run: swift --version
 
-      # Compiler warnings are the lint gate for Swift code.
       - name: Build
         run: swift build -Xswiftc -warnings-as-errors
 
       - name: Test
         run: swift test
 
-      # Builds the app bundle the same way a release does.
       - name: Bundle
         run: ./scripts/bundle.sh --release

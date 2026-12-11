@@ -54,8 +54,10 @@ Version lives only in `Config/App.xcconfig` (`APP_VERSION`, `APP_BUILD`);
   The `Release` workflow's `verify` job fails when the tag and `APP_VERSION`
   differ, then `build` publishes `Stade-macos-arm64.zip` to the GitHub
   release.
-- Rebuild an existing release: the user runs the `Release` workflow manually
-  with its `tag` input; it replaces the asset without retagging.
+- Rebuild an existing release: re-run that tag's `Release` workflow run. It
+  rebuilds the same tag and replaces the asset and the Homebrew cask checksum
+  without retagging; the re-run uses the workflow file from that run's
+  commit.
 - Local package: `make build` (or `./scripts/build.sh`) writes
   `build/Stade-<version>.zip`; the workflow sets `ZIP_NAME` and `OUTPUT_DIR`
   as shown in `CONTRIBUTING.md`.
