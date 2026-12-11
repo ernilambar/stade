@@ -1,6 +1,7 @@
 # Changelog
 
 ## X.X.X - YYYY-MM-DD
+- Changed: Move edit and remove actions into script rows
 
 ## 0.1.1 - 2026-12-11
 - Added: Log search and follow controls

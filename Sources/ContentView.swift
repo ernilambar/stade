@@ -5,7 +5,6 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var model: ScriptListModel
 
-    @StateBox private var selection: String?
     @StateBox private var presentedSheet: PresentedSheet?
     @StateBox private var pendingRemoval: Script?
 
@@ -17,16 +16,22 @@ struct ContentView: View {
                 Text("No scripts. Click + to add one.")
                     .foregroundStyle(.secondary)
             } else {
-                List(selection: $selection) {
+                List {
                     ForEach(model.scripts) { script in
                         ScriptRow(
                             script: script,
                             status: model.statuses[script.label] ?? .notLoaded,
-                            model: model
-                        ) {
-                            presentedSheet = .log(script)
-                        }
-                        .tag(script.id)
+                            model: model,
+                            onEdit: {
+                                presentedSheet = .editScript(script)
+                            },
+                            onRemove: {
+                                pendingRemoval = script
+                            },
+                            onShowLog: {
+                                presentedSheet = .log(script)
+                            }
+                        )
                     }
                 }
             }
@@ -40,24 +45,6 @@ struct ContentView: View {
                     Label("Add", systemImage: "plus")
                 }
                 .help("Add Script")
-
-                Button {
-                    if let selectedScript {
-                        presentedSheet = .editScript(selectedScript)
-                    }
-                } label: {
-                    Label("Edit", systemImage: "pencil")
-                }
-                .disabled(!canModifySelection)
-                .help("Edit Script")
-
-                Button {
-                    pendingRemoval = selectedScript
-                } label: {
-                    Label("Remove", systemImage: "minus")
-                }
-                .disabled(!canModifySelection)
-                .help("Remove Script")
 
                 Button {
                     model.refresh()
@@ -106,20 +93,6 @@ struct ContentView: View {
         }
     }
 
-    private var selectedScript: Script? {
-        guard let selection else {
-            return nil
-        }
-        return model.scripts.first { $0.id == selection }
-    }
-
-    private var canModifySelection: Bool {
-        guard let selectedScript else {
-            return false
-        }
-        return !model.busyLabels.contains(selectedScript.label)
-    }
-
     private var errorBinding: Binding<Bool> {
         Binding(
             get: { model.errorMessage != nil },
@@ -147,6 +120,8 @@ private struct ScriptRow: View {
     let script: Script
     let status: LaunchctlStatus
     @ObservedObject var model: ScriptListModel
+    let onEdit: () -> Void
+    let onRemove: () -> Void
     let onShowLog: () -> Void
 
     var body: some View {
@@ -201,6 +176,23 @@ private struct ScriptRow: View {
                 Button("Logs") {
                     onShowLog()
                 }
+
+                Divider()
+                    .frame(height: 14)
+
+                Button(action: onEdit) {
+                    Image(systemName: "pencil")
+                }
+                .help("Edit Script")
+                .accessibilityLabel("Edit \(script.name)")
+                .disabled(isBusy)
+
+                Button(action: onRemove) {
+                    Image(systemName: "trash")
+                }
+                .help("Remove Script")
+                .accessibilityLabel("Remove \(script.name)")
+                .disabled(isBusy)
             }
             .buttonStyle(.borderless)
             .controlSize(.small)
