@@ -68,7 +68,7 @@ jobs:
         run: |
           version="${TAG#v}"
           # Release body: this version's bullets from CHANGELOG.md (flatlog).
-          notes="$(npx --yes @nilambar/flatlog@3.0.0 get-release-notes "$version")"
+          notes="$(npx --yes @nilambar/flatlog@3.3.0 get-release-notes "$version")"
           [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
 
           git fetch --tags --force --quiet
