@@ -28,7 +28,8 @@ The `Release` workflow publishes `Stade-macos-arm64.zip` from a `v*` tag.
 - Build: `swift build`
 - Test: `swift test` (swift-testing; XCTest is unavailable without Xcode)
 - Lint: `shellcheck scripts/*.sh`; Swift warnings fail CI (`-warnings-as-errors`).
-- Format: none configured; match the surrounding file's style.
+- Format: `npx prettier@3 --write "**/*.md"` after editing any Markdown file;
+  for Swift and shell, match the surrounding file's style.
 - Typecheck: `swift build`
 - App bundle: `./scripts/bundle.sh` (`--release` for an optimized build)
 - Release package: `make build` (`ZIP_NAME` and `OUTPUT_DIR` override the zip
@@ -115,6 +116,7 @@ Before handing off, run locally from the repository root:
 swift build -Xswiftc -warnings-as-errors
 ./scripts/bundle.sh
 bash -n scripts/*.sh && shellcheck scripts/*.sh
+npx prettier@3 --check "**/*.md"
 ```
 
 `swift test` works locally but, with Command Line Tools 6.4, a run sometimes

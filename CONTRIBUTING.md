@@ -42,20 +42,20 @@ non-draft pull request; it must pass before merging.
 
 ## Code layout
 
-| Path | Purpose |
-| --- | --- |
-| `Sources/Script.swift` | Script model, plist encode/decode, command wrapping |
-| `Sources/LaunchAgentStore.swift` | Plist read, write, delete |
-| `Sources/Launchctl.swift` | launchctl calls, actions, status parsing |
-| `Sources/ScriptListModel.swift` | Main-actor view model |
-| `Sources/ContentView.swift` | Main window, list, actions |
-| `Sources/EditScriptView.swift` | Add and edit sheet |
+| Path                                                                          | Purpose                                                 |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `Sources/Script.swift`                                                        | Script model, plist encode/decode, command wrapping     |
+| `Sources/LaunchAgentStore.swift`                                              | Plist read, write, delete                               |
+| `Sources/Launchctl.swift`                                                     | launchctl calls, actions, status parsing                |
+| `Sources/ScriptListModel.swift`                                               | Main-actor view model                                   |
+| `Sources/ContentView.swift`                                                   | Main window, list, actions                              |
+| `Sources/EditScriptView.swift`                                                | Add and edit sheet                                      |
 | `Sources/LogView.swift`, `Sources/LogTextView.swift`, `Sources/LogFile.swift` | Log sheet, read-only text view, tail, merge, compaction |
-| `Tests/` | Unit tests |
-| `Resources/AppIcon.iconset` | App icon |
-| `Package.swift` | SwiftPM targets |
-| `scripts/bundle.sh` | Builds the `.app` and its `Info.plist` |
-| `Config/App.xcconfig` | App name, bundle ID, version |
+| `Tests/`                                                                      | Unit tests                                              |
+| `Resources/AppIcon.iconset`                                                   | App icon                                                |
+| `Package.swift`                                                               | SwiftPM targets                                         |
+| `scripts/bundle.sh`                                                           | Builds the `.app` and its `Info.plist`                  |
+| `Config/App.xcconfig`                                                         | App name, bundle ID, version                            |
 
 App identity lives only in `Config/App.xcconfig`; Swift code reads it via
 `AppInfo`. See [AGENTS.md](AGENTS.md) for the full conventions.

@@ -94,12 +94,12 @@ process alive according to the two toggles.
 
 ### How a script runs
 
-| Field | Meaning |
-| --- | --- |
-| Name | Agent name; lowercase letters, digits, `-`, `_` |
-| Command | Shell command, run as `/bin/zsh -l -i -c <command>` |
-| Directory | Absolute working directory; launchd does not expand `~` |
-| Start at login | Load and run the agent when you log in |
+| Field            | Meaning                                                    |
+| ---------------- | ---------------------------------------------------------- |
+| Name             | Agent name; lowercase letters, digits, `-`, `_`            |
+| Command          | Shell command, run as `/bin/zsh -l -i -c <command>`        |
+| Directory        | Absolute working directory; launchd does not expand `~`    |
+| Start at login   | Load and run the agent when you log in                     |
 | Restart on crash | Relaunch after a non-zero exit; a clean exit stays stopped |
 
 The command must stay in the foreground. Do not add `&`, `nohup`, or a daemon
@@ -118,13 +118,13 @@ agent and unloads it, so it stays stopped across logins until you press
 Use the PHP built-in server when you want a small app or API reachable at one
 local address.
 
-| Field | Value |
-| --- | --- |
-| Name | `php-app` |
-| Command | `php -S 127.0.0.1:8080` |
-| Directory | `/Users/you/Code/hello-php` |
-| Start at login | On |
-| Restart on crash | On |
+| Field            | Value                       |
+| ---------------- | --------------------------- |
+| Name             | `php-app`                   |
+| Command          | `php -S 127.0.0.1:8080`     |
+| Directory        | `/Users/you/Code/hello-php` |
+| Start at login   | On                          |
+| Restart on crash | On                          |
 
 The server listens on port 8080 and stays in the foreground, which is exactly
 what launchd supervises. Check it with `curl http://127.0.0.1:8080/`. Binding
@@ -142,13 +142,13 @@ log shows `Address already in use`; find the owner with
 Long-running consumers — queue workers, pollers, WebSocket bridges — are a
 better fit than cron jobs when they must stay connected between jobs.
 
-| Field | Value |
-| --- | --- |
-| Name | `queue-worker` |
-| Command | `node worker.js` |
-| Directory | `/Users/you/Code/my-app` |
-| Start at login | On |
-| Restart on crash | On |
+| Field            | Value                    |
+| ---------------- | ------------------------ |
+| Name             | `queue-worker`           |
+| Command          | `node worker.js`         |
+| Directory        | `/Users/you/Code/my-app` |
+| Start at login   | On                       |
+| Restart on crash | On                       |
 
 Restart-on-crash covers crashes and dropped connections; a clean exit stays
 stopped, so a worker that finishes its work is not relaunched forever. Worker
