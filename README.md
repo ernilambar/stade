@@ -8,6 +8,8 @@ add/edit/start/stop/remove controls and login-time startup.
 [![Supported platforms](https://img.shields.io/badge/platform-macOS%2015%2B-blue?logo=apple)](#requirements)
 [![License](https://img.shields.io/github/license/ernilambar/stade?label=license&color=blue)](LICENSE)
 
+[Install](#install) · [Usage](#usage) · [Uninstall](#uninstall)
+
 ## Features
 
 - Add, edit, remove, start, stop, and restart scripts from one window
@@ -60,31 +62,6 @@ xattr -dr com.apple.quarantine /Applications/Stade.app
 macOS may show a “Background item added” notice; this is normal. Keep Stade
 allowed under System Settings → General → Login Items → Allow in the
 Background.
-
-### Update
-
-Run the install script again. It replaces `/Applications/Stade.app` with the
-latest release and leaves your scripts and logs in place.
-
-### Uninstall
-
-Remove each script in the app before deleting it.
-
-Manual cleanup, for each script name:
-
-```sh
-launchctl bootout gui/$(id -u)/net.nilambar.stade.<name>
-rm ~/Library/LaunchAgents/net.nilambar.stade.*.plist
-```
-
-Then remove the app:
-
-```sh
-rm -rf /Applications/Stade.app
-```
-
-Log files in `~/Library/Logs/Stade/` are kept. Deleting only the app leaves
-the agents running at every login.
 
 ## Usage
 
@@ -154,6 +131,44 @@ Restart-on-crash covers crashes and dropped connections; a clean exit stays
 stopped, so a worker that finishes its work is not relaunched forever. Worker
 frameworks that run in the foreground work unchanged; remove any daemon flag
 from their commands.
+
+## Update
+
+With Homebrew:
+
+```sh
+brew upgrade --cask stade
+```
+
+Otherwise, run the install script again. It replaces
+`/Applications/Stade.app` with the latest release and leaves your scripts and
+logs in place.
+
+## Uninstall
+
+Remove each script in the app before deleting it.
+
+Manual cleanup, for each script name:
+
+```sh
+launchctl bootout gui/$(id -u)/net.nilambar.stade.<name>
+rm ~/Library/LaunchAgents/net.nilambar.stade.<name>.plist
+```
+
+Then remove the app. With Homebrew:
+
+```sh
+brew uninstall --cask stade
+```
+
+Otherwise:
+
+```sh
+rm -rf /Applications/Stade.app
+```
+
+Log files in `~/Library/Logs/Stade/` are kept. Deleting only the app leaves
+the agents running at every login.
 
 ## Contributing
 
